@@ -15,14 +15,16 @@
         <SolidColorBrush x:Key="WingBlue" Color="#5B8CFF" />
         <SolidColorBrush x:Key="WingOrange" Color="#FF7A59" />
 
-        <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+        <!-- Inter va dentro del .exe: se ve igual en Windows 10 y 11 -->
+        <FontFamily x:Key="UiFont">pack://application:,,,/Kallima;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
         <!-- Botón con borde y esquinas apenas redondeadas (sin forma de pastilla) -->
         <Style x:Key="ActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Vein}" />
             <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Height" Value="30" />
             <Setter Property="Padding" Value="10,0,12,0" />
             <Setter Property="Focusable" Value="False" />
@@ -97,8 +99,8 @@
         <Style x:Key="ChatTab" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource VeinDim}" />
             <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-            <Setter Property="FontSize" Value="13.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">

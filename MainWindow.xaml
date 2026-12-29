@@ -34,10 +34,8 @@
                     BorderThickness="0,0,0,1" MouseLeftButtonDown="OnHeaderDrag">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0">
-                        <Image Source="Assets/kallima-mark.png" Width="20" Height="20"
-                               RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
-                        <TextBlock Text="Kallima" Foreground="{StaticResource Paper}" FontSize="13.5" FontWeight="SemiBold"
-                                   Margin="8,0,0,1" VerticalAlignment="Center" />
+                        <TextBlock Text="Kallima" Foreground="{StaticResource Paper}" FontSize="15" FontWeight="SemiBold"
+                                   Margin="0,0,0,1" VerticalAlignment="Center" />
                         <Rectangle Width="1" Height="18" Fill="{StaticResource Leaf}" Margin="16,0,6,0" VerticalAlignment="Center" />
                         <RadioButton x:Name="DiscordTab" Style="{StaticResource ChatTab}" Content="Discord" Click="OnTab" />
                         <RadioButton x:Name="WhatsAppTab" Style="{StaticResource ChatTab}" Content="WhatsApp" Click="OnTab" />
@@ -64,7 +62,7 @@
 
             <!-- Mientras WebView2 arranca, se ve esto detrás del chat -->
             <TextBlock x:Name="LoadingText" Grid.Row="2" Text="Cargando…" Foreground="{StaticResource VeinDim}"
-                       FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                       FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
             <Border Grid.Row="2" Margin="8,8,8,0" BorderBrush="{StaticResource Leaf}" BorderThickness="1">
                 <Grid x:Name="Chats" />
@@ -76,8 +74,8 @@
                     <StackPanel DockPanel.Dock="Top" Margin="20,18,20,14">
                         <TextBlock Text="PRUEBA DE CAPTURA" Foreground="{StaticResource WingBlue}" FontSize="11"
                                    FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <TextBlock x:Name="ProbeTitle" Foreground="{StaticResource Paper}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock x:Name="ProbeDetail" Foreground="{StaticResource Vein}" FontSize="13" Margin="0,6,0,0"
+                        <TextBlock x:Name="ProbeTitle" Foreground="{StaticResource Paper}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ProbeDetail" Foreground="{StaticResource Vein}" FontSize="12.5" Margin="0,6,0,0"
                                    TextWrapping="Wrap" LineHeight="19" />
                     </StackPanel>
                     <Button DockPanel.Dock="Bottom" Style="{StaticResource ActionButton}" HorizontalAlignment="Left"
@@ -99,7 +97,7 @@
             <DockPanel Grid.Row="3" Margin="14,0">
                 <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="11"
                            Foreground="{StaticResource WingBlue}" VerticalAlignment="Center" Margin="0,1,8,0" />
-                <TextBlock x:Name="Footer" VerticalAlignment="Center" Foreground="{StaticResource Vein}" FontSize="12"
+                <TextBlock x:Name="Footer" VerticalAlignment="Center" Foreground="{StaticResource Vein}" FontSize="11.5"
                            TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </Grid>
