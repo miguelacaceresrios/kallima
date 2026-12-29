@@ -147,8 +147,7 @@ internal sealed class ChatView(Uri home, string domain)
 
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
-            (uri.Host == domain || uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase)))
+        if (LinkPolicy.StaysInside(e.Uri, domain))
             return;
 
         e.Cancel = true;

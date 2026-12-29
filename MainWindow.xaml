@@ -52,6 +52,7 @@
                                 <TextBlock Text="Probar captura" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xE72C;" FontSize="12" Click="OnReload" />
                         <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnHide" />
                         <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="OnClose" />
                     </StackPanel>

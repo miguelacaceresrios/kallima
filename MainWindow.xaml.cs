@@ -199,6 +199,13 @@ public partial class MainWindow : Window
 
     private void OnHide(object sender, RoutedEventArgs e) => Hide();
 
+    // Los atajos del navegador (F5, Ctrl+R) están apagados: este es el único modo de recargar.
+    private void OnReload(object sender, RoutedEventArgs e)
+    {
+        CloseProbe();
+        _current?.Control.CoreWebView2?.Reload();
+    }
+
     private void OnClose(object sender, RoutedEventArgs e) => Close();
 
     private IntPtr OnWindowMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
