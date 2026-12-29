@@ -84,7 +84,12 @@ internal sealed class ChatView(Uri home, string domain)
 
     private bool _started;
 
-    public WebView2 Control { get; } = new() { Visibility = Visibility.Collapsed };
+    public WebView2 Control { get; } = new()
+    {
+        Visibility = Visibility.Collapsed,
+        // Café en vez del blanco de Edge mientras carga la página
+        DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x1D, 0x17, 0x12),
+    };
 
     public event Action<string>? Notice;
 

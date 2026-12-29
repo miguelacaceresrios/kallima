@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         _hwnd = new WindowInteropHelper(this).EnsureHandle();
         CaptureShield.Apply(_hwnd);
         WindowInterop.HideFromSwitcher(_hwnd);
+        WindowInterop.RoundCorners(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(OnWindowMessage);
 
         _hint = WindowInterop.RegisterToggle(_hwnd)
@@ -103,6 +104,7 @@ public partial class MainWindow : Window
     {
         CloseProbe();
         _current = chat;
+        LoadingText.Text = chat == _discord ? "Cargando Discord…" : "Cargando WhatsApp…";
         _discord.Control.Visibility = chat == _discord ? Visibility.Visible : Visibility.Collapsed;
         _whatsApp.Control.Visibility = chat == _whatsApp ? Visibility.Visible : Visibility.Collapsed;
 

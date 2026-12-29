@@ -4,61 +4,103 @@
         Title="Kallima" Width="940" Height="640" MinWidth="560" MinHeight="380"
         WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False"
         Background="{StaticResource Bark}" UseLayoutRounding="True"
-        FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display">
+        FontFamily="{StaticResource UiFont}" TextOptions.TextFormattingMode="Display">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
     <!-- Sin ToolTip ni ContextMenu en esta ventana: abren ventanas aparte que sí se capturan. -->
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="3" />
-            <RowDefinition Height="42" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="28" />
-        </Grid.RowDefinitions>
-
+    <Border BorderBrush="{StaticResource Leaf}" BorderThickness="1">
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Rectangle Fill="{StaticResource WingBlue}" />
-            <Rectangle Grid.Column="1" Fill="{StaticResource WingOrange}" />
-        </Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2" />
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="32" />
+            </Grid.RowDefinitions>
 
-        <Border Grid.Row="1" Background="Transparent" Padding="6,0" MouseLeftButtonDown="OnHeaderDrag">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button x:Name="ProbeButton" Style="{StaticResource HeaderButton}" Content="Probar captura" Click="OnProbe" />
-                    <Button Style="{StaticResource HeaderButton}" Content="Esconder" Click="OnHide" />
-                    <Button Style="{StaticResource HeaderButton}" Content="Cerrar" Click="OnClose" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="DiscordTab" Style="{StaticResource ChatTab}" Content="Discord" Click="OnTab" />
-                    <RadioButton x:Name="WhatsAppTab" Style="{StaticResource ChatTab}" Content="WhatsApp" Click="OnTab" />
-                </StackPanel>
+            <!-- Las alas: azul y naranja -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Fill="{StaticResource WingBlue}" />
+                <Rectangle Grid.Column="1" Fill="{StaticResource WingOrange}" />
+            </Grid>
+
+            <!-- Cabecera: marca, pestañas, acciones -->
+            <Border Grid.Row="1" Background="{StaticResource BarkRaised}" BorderBrush="{StaticResource Leaf}"
+                    BorderThickness="0,0,0,1" MouseLeftButtonDown="OnHeaderDrag">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0">
+                        <Image Source="Assets/kallima-mark.png" Width="20" Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                        <TextBlock Text="Kallima" Foreground="{StaticResource Paper}" FontSize="13.5" FontWeight="SemiBold"
+                                   Margin="8,0,0,1" VerticalAlignment="Center" />
+                        <Rectangle Width="1" Height="18" Fill="{StaticResource Leaf}" Margin="16,0,6,0" VerticalAlignment="Center" />
+                        <RadioButton x:Name="DiscordTab" Style="{StaticResource ChatTab}" Content="Discord" Click="OnTab" />
+                        <RadioButton x:Name="WhatsAppTab" Style="{StaticResource ChatTab}" Content="WhatsApp" Click="OnTab" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="ProbeButton" Style="{StaticResource ActionButton}" Click="OnProbe"
+                                VerticalAlignment="Center" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                           Foreground="{StaticResource WingBlue}" VerticalAlignment="Center" Margin="0,1,7,0" />
+                                <TextBlock Text="Probar captura" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnHide" />
+                        <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="OnClose" />
+                    </StackPanel>
+
+                    <!-- Espacio libre de la cabecera: también sirve para arrastrar -->
+                    <Border Background="Transparent" />
+                </DockPanel>
+            </Border>
+
+            <!-- Mientras WebView2 arranca, se ve esto detrás del chat -->
+            <TextBlock x:Name="LoadingText" Grid.Row="2" Text="Cargando…" Foreground="{StaticResource VeinDim}"
+                       FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <Border Grid.Row="2" Margin="8,8,8,0" BorderBrush="{StaticResource Leaf}" BorderThickness="1">
+                <Grid x:Name="Chats" />
+            </Border>
+
+            <!-- Durante la prueba este panel es de un color sólido que se busca en la captura. -->
+            <Grid x:Name="ProbePanel" Grid.Row="2" Margin="8,8,8,0" Visibility="Collapsed">
+                <DockPanel x:Name="ProbeResult" Background="{StaticResource Bark}" Visibility="Collapsed">
+                    <StackPanel DockPanel.Dock="Top" Margin="20,18,20,14">
+                        <TextBlock Text="PRUEBA DE CAPTURA" Foreground="{StaticResource WingBlue}" FontSize="11"
+                                   FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock x:Name="ProbeTitle" Foreground="{StaticResource Paper}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ProbeDetail" Foreground="{StaticResource Vein}" FontSize="13" Margin="0,6,0,0"
+                                   TextWrapping="Wrap" LineHeight="19" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource ActionButton}" HorizontalAlignment="Left"
+                            Margin="20,12,20,16" Click="OnProbeBack">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                       VerticalAlignment="Center" Margin="0,1,8,0" />
+                            <TextBlock Text="Volver al chat" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border BorderBrush="{StaticResource Leaf}" BorderThickness="1" Background="{StaticResource BarkRaised}"
+                            Margin="20,0" Padding="6">
+                        <Image x:Name="ProbeImage" Stretch="Uniform" />
+                    </Border>
+                </DockPanel>
+            </Grid>
+
+            <!-- Pie: estado de la protección -->
+            <DockPanel Grid.Row="3" Margin="14,0">
+                <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                           Foreground="{StaticResource WingBlue}" VerticalAlignment="Center" Margin="0,1,8,0" />
+                <TextBlock x:Name="Footer" VerticalAlignment="Center" Foreground="{StaticResource Vein}" FontSize="12"
+                           TextTrimming="CharacterEllipsis" />
             </DockPanel>
-        </Border>
-
-        <Grid x:Name="Chats" Grid.Row="2" Margin="6,0" />
-
-        <!-- Durante la prueba este panel es de un color sólido que se busca en la captura. -->
-        <Grid x:Name="ProbePanel" Grid.Row="2" Margin="6,0" Visibility="Collapsed">
-            <DockPanel x:Name="ProbeResult" Background="{StaticResource Bark}" Visibility="Collapsed">
-                <StackPanel DockPanel.Dock="Top" Margin="18,16,18,12">
-                    <TextBlock x:Name="ProbeTitle" Foreground="{StaticResource Paper}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock x:Name="ProbeDetail" Foreground="{StaticResource Vein}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap" />
-                </StackPanel>
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource HeaderButton}" Content="Volver al chat"
-                        Height="36" HorizontalAlignment="Left" Margin="8,8" Click="OnProbeBack" />
-                <Border BorderBrush="{StaticResource Leaf}" BorderThickness="1" Margin="18,0">
-                    <Image x:Name="ProbeImage" Stretch="Uniform" />
-                </Border>
-            </DockPanel>
         </Grid>
-
-        <TextBlock x:Name="Footer" Grid.Row="3" Margin="18,0" VerticalAlignment="Center"
-                   Foreground="{StaticResource Vein}" FontSize="12" TextTrimming="CharacterEllipsis" />
-    </Grid>
+    </Border>
 </Window>

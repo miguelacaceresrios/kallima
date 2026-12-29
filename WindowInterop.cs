@@ -23,11 +23,22 @@ internal static class WindowInterop
         SetWindowLongPtr(hwnd, ExStyleIndex, new IntPtr((style | ToolWindow) & ~AppWindow));
     }
 
+    /// <summary>Esquinas redondeadas de Windows 11 (en Windows 10 no hace nada).</summary>
+    public static void RoundCorners(IntPtr hwnd)
+    {
+        const int cornerPreference = 33, round = 2; // DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND
+        var value = round;
+        DwmSetWindowAttribute(hwnd, cornerPreference, ref value, sizeof(int));
+    }
+
     /// <summary>Registra Ctrl+Alt+K. Devuelve false si otra app ya lo usa.</summary>
     public static bool RegisterToggle(IntPtr hwnd) =>
         RegisterHotKey(hwnd, HotkeyId, ModControl | ModAlt | ModNoRepeat, KeyK);
 
     public static void UnregisterToggle(IntPtr hwnd) => UnregisterHotKey(hwnd, HotkeyId);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
