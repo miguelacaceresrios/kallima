@@ -46,9 +46,14 @@ public partial class MainWindow : Window
         HwndSource.FromHwnd(_hwnd)!.AddHook(OnWindowMessage);
 
         _hint = WindowInterop.RegisterToggle(_hwnd)
-            ? "No sale en la transmisión. Ctrl+Alt+K la esconde y la trae de vuelta."
-            : "No sale en la transmisión. Ctrl+Alt+K está ocupado por otra app: para traerla de vuelta, abre Kallima otra vez.";
+            ? "No sale en la transmisión. Ctrl+Alt+K o el ícono de la bandeja la esconden y la traen de vuelta."
+            : "No sale en la transmisión. Ctrl+Alt+K está ocupado por otra app: usa el ícono de la bandeja.";
         Footer.Text = _hint;
+        if (ErrorLog.Take() is { } previous)
+        {
+            _hint = $"La vez anterior: {previous}";
+            Footer.Text = _hint;
+        }
         _watchdog.Start();
     }
 
@@ -84,9 +89,9 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            // Ya está escondida; sin MessageBox, que sería una ventana sin proteger.
             _watchdog.Stop();
-            MessageBox.Show($"Se perdió la protección y Kallima se va a cerrar.\n\n{ex.Message}",
-                "Kallima", MessageBoxButton.OK, MessageBoxImage.Error);
+            ErrorLog.Write($"Se perdió la protección y Kallima se cerró: {ex.Message}");
             Close();
             return false;
         }
@@ -136,15 +141,20 @@ public partial class MainWindow : Window
             ProbePanel.Visibility = Visibility.Visible;
             await Task.Delay(400); // deja que el color llegue a la pantalla
 
-            var image = CaptureProbe.Capture(_hwnd);
-            var hidden = CaptureProbe.Coverage(image, ProbeColor) < 0.01;
+            // Dos métodos: el clásico (BitBlt) y el que usan Discord y OBS (Windows.Graphics.Capture).
+            // Solo se da por oculta si en ninguno aparece el color de prueba.
+            var classic = CaptureProbe.Capture(_hwnd);
+            var modern = await ModernCaptureProbe.CaptureAsync(_hwnd);
+            var classicHidden = CaptureProbe.Coverage(classic, ProbeColor) < 0.01;
+            var modernHidden = CaptureProbe.Coverage(modern, ProbeColor) < 0.01;
+            var hidden = classicHidden && modernHidden;
 
-            ProbeImage.Source = image;
+            ProbeImage.Source = modern;
             ProbeTitle.Text = hidden ? "No apareces en la captura" : "Cuidado: esta ventana sí se ve";
             ProbeTitle.Foreground = (Brush)FindResource(hidden ? "Paper" : "WingOrange");
             ProbeDetail.Text = hidden
-                ? "Esto es lo que se capturó en el lugar de Kallima. Haz también una prueba real con el programa que usas para transmitir."
-                : "No abras chats mientras transmites.";
+                ? "Esto es lo que vería Discord u OBS en el lugar de Kallima. Haz también una prueba real con el programa que usas para transmitir."
+                : $"Se ve con {(modernHidden ? "" : "la captura moderna (Discord, OBS)")}{(!modernHidden && !classicHidden ? " y " : "")}{(classicHidden ? "" : "la captura clásica")}. No abras chats mientras transmites.";
         }
         catch (Exception ex)
         {
@@ -194,12 +204,18 @@ public partial class MainWindow : Window
         if (message == WindowInterop.WmHotkey && wParam.ToInt32() == WindowInterop.HotkeyId)
         {
             handled = true;
-            if (IsVisible)
-                Hide();
-            else
-                Reveal();
+            Toggle();
         }
         return IntPtr.Zero;
+    }
+
+    /// <summary>Esconde o muestra la ventana (atajo e ícono de la bandeja).</summary>
+    public void Toggle()
+    {
+        if (IsVisible)
+            Hide();
+        else
+            Reveal();
     }
 
     protected override void OnStateChanged(EventArgs e)

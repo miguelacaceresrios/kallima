@@ -18,6 +18,70 @@ internal sealed class ChatView(Uri home, string domain)
         }, true);
         """;
 
+    // Menús de <select>, selectores de fecha y color, y la imagen al arrastrar: Edge los dibuja
+    // en ventanas propias que Kallima no protege. El <select> se reemplaza por una lista dentro
+    // de la página; los selectores se bloquean; la imagen de arrastre se vuelve transparente.
+    private const string BlockNativePopups = """
+        (() => {
+            let open = null;
+            const close = () => { open?.remove(); open = null; };
+
+            document.addEventListener('mousedown', e => {
+                if (open && open.contains(e.target)) return;
+                close();
+                const select = e.target instanceof Element ? e.target.closest('select') : null;
+                if (!select || select.disabled || select.multiple) return;
+
+                e.preventDefault();
+                select.focus();
+                const r = select.getBoundingClientRect();
+                const list = document.createElement('div');
+                list.style.cssText = `position:fixed;left:${r.left}px;top:${r.bottom}px;min-width:${r.width}px;` +
+                    'max-height:240px;overflow:auto;z-index:2147483647;background:#1D1712;color:#EFE4D2;' +
+                    'border:1px solid #3A2D21;font:13px "Segoe UI",sans-serif';
+                [...select.options].forEach((option, index) => {
+                    const item = document.createElement('div');
+                    item.textContent = option.text;
+                    item.style.cssText = 'padding:4px 8px;cursor:default' +
+                        (option.disabled ? ';opacity:.4' : '') +
+                        (index === select.selectedIndex ? ';background:#3A2D21' : '');
+                    item.addEventListener('mousedown', ev => {
+                        ev.preventDefault();
+                        if (option.disabled) return;
+                        select.selectedIndex = index;
+                        select.dispatchEvent(new Event('input', { bubbles: true }));
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                        close();
+                    });
+                    list.append(item);
+                });
+                document.documentElement.append(list);
+                open = list;
+            }, true);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') close();
+                // Atajos que abren el menú nativo del <select>
+                if (e.target instanceof HTMLSelectElement &&
+                    ((e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) ||
+                     e.key === 'F4' || e.key === ' ' || e.key === 'Enter'))
+                    e.preventDefault();
+            }, true);
+
+            const pickers = /^(date|time|datetime-local|month|week|color)$/;
+            for (const type of ['click', 'mousedown', 'keydown'])
+                document.addEventListener(type, e => {
+                    if (e.target instanceof HTMLInputElement && pickers.test(e.target.type) &&
+                        (type !== 'keydown' || e.key === ' ' || e.key === 'Enter'))
+                        e.preventDefault();
+                }, true);
+
+            const blank = new Image();
+            blank.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+            document.addEventListener('dragstart', e => e.dataTransfer?.setDragImage(blank, 0, 0), true);
+        })();
+        """;
+
     private bool _started;
 
     public WebView2 Control { get; } = new() { Visibility = Visibility.Collapsed };
@@ -50,6 +114,7 @@ internal sealed class ChatView(Uri home, string domain)
             core.DownloadStarting += OnDownloadStarting;
 
             await core.AddScriptToExecuteOnDocumentCreatedAsync(RemoveTooltips);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(BlockNativePopups);
             core.Navigate(home.AbsoluteUri);
         }
         catch

@@ -8,6 +8,7 @@ public partial class App : Application
 
     private EventWaitHandle? _showRequest;
     private RegisteredWaitHandle? _showWait;
+    private TrayIcon? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -30,12 +31,13 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"No se pudo proteger la ventana, así que Kallima no se abre.\n\n{ex.Message}",
-                "Kallima", MessageBoxButton.OK, MessageBoxImage.Error);
+            // Sin MessageBox: sería una ventana sin proteger. El motivo queda en error.log.
+            ErrorLog.Write($"No se pudo proteger la ventana, así que Kallima no se abrió: {ex.Message}");
             Shutdown(1);
             return;
         }
 
+        _tray = new TrayIcon(window.Toggle);
         _showWait = ThreadPool.RegisterWaitForSingleObject(_showRequest,
             (_, _) => Dispatcher.BeginInvoke(window.Reveal), null, Timeout.Infinite, false);
         window.Reveal();
@@ -43,6 +45,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _tray?.Dispose();
         _showWait?.Unregister(null);
         _showRequest?.Dispose();
         base.OnExit(e);
