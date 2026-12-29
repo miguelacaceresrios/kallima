@@ -3,16 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
-        <!-- Hoja seca por fuera, azul y naranja por dentro -->
-        <SolidColorBrush x:Key="Bark" Color="#1D1712" />
-        <SolidColorBrush x:Key="BarkRaised" Color="#251D17" />
-        <SolidColorBrush x:Key="Leaf" Color="#3A2D21" />
-        <SolidColorBrush x:Key="LeafHover" Color="#4A3A2B" />
-        <SolidColorBrush x:Key="Paper" Color="#EFE4D2" />
-        <SolidColorBrush x:Key="Vein" Color="#B7A48B" />
-        <SolidColorBrush x:Key="VeinDim" Color="#8A7963" />
-        <SolidColorBrush x:Key="WingBlue" Color="#4C8DF0" />
-        <SolidColorBrush x:Key="WingOrange" Color="#F28C28" />
+        <!-- Paleta Nocturno: índigo casi negro, alas azules, banda coral.
+             Los nombres vienen de la mariposa (corteza, hoja, alas); los valores son de la paleta. -->
+        <SolidColorBrush x:Key="Bark" Color="#12141F" />
+        <SolidColorBrush x:Key="BarkRaised" Color="#181B29" />
+        <SolidColorBrush x:Key="Leaf" Color="#262A3D" />
+        <SolidColorBrush x:Key="LeafHover" Color="#333852" />
+        <SolidColorBrush x:Key="Paper" Color="#E8EAF2" />
+        <SolidColorBrush x:Key="Vein" Color="#A9AFC4" />
+        <SolidColorBrush x:Key="VeinDim" Color="#7A8099" />
+        <SolidColorBrush x:Key="WingBlue" Color="#5B8CFF" />
+        <SolidColorBrush x:Key="WingOrange" Color="#FF7A59" />
 
         <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>

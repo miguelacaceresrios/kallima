@@ -37,14 +37,14 @@ internal sealed class ChatView(Uri home, string domain)
                 const r = select.getBoundingClientRect();
                 const list = document.createElement('div');
                 list.style.cssText = `position:fixed;left:${r.left}px;top:${r.bottom}px;min-width:${r.width}px;` +
-                    'max-height:240px;overflow:auto;z-index:2147483647;background:#1D1712;color:#EFE4D2;' +
-                    'border:1px solid #3A2D21;font:13px "Segoe UI",sans-serif';
+                    'max-height:240px;overflow:auto;z-index:2147483647;background:#12141F;color:#E8EAF2;' +
+                    'border:1px solid #262A3D;font:13px "Segoe UI",sans-serif';
                 [...select.options].forEach((option, index) => {
                     const item = document.createElement('div');
                     item.textContent = option.text;
                     item.style.cssText = 'padding:4px 8px;cursor:default' +
                         (option.disabled ? ';opacity:.4' : '') +
-                        (index === select.selectedIndex ? ';background:#3A2D21' : '');
+                        (index === select.selectedIndex ? ';background:#262A3D' : '');
                     item.addEventListener('mousedown', ev => {
                         ev.preventDefault();
                         if (option.disabled) return;
@@ -87,8 +87,8 @@ internal sealed class ChatView(Uri home, string domain)
     public WebView2 Control { get; } = new()
     {
         Visibility = Visibility.Collapsed,
-        // Café en vez del blanco de Edge mientras carga la página
-        DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x1D, 0x17, 0x12),
+        // El fondo de la app en vez del blanco de Edge mientras carga la página
+        DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x12, 0x14, 0x1F),
     };
 
     public event Action<string>? Notice;
