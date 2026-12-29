@@ -10,6 +10,7 @@
   <!-- Solo la lógica sin WPF ni WebView2 -->
   <ItemGroup>
     <Compile Include="../../LinkPolicy.cs" Link="LinkPolicy.cs" />
+    <Compile Include="../../UpdateFeed.cs" Link="UpdateFeed.cs" />
   </ItemGroup>
 
   <ItemGroup>

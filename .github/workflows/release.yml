@@ -1,0 +1,44 @@
+name: Release
+
+# Al subir una etiqueta como v0.2.0: compila, prueba, publica el .exe con esa
+# versión y crea el release con Kallima.exe y su suma SHA-256. Kallima lee ese
+# release para actualizarse sola.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Versión desde la etiqueta
+        id: version
+        shell: bash
+        run: echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar y probar
+        run: |
+          dotnet build Kallima.slnx -c Release -warnaserror
+          dotnet test Kallima.slnx -c Release --no-build
+
+      - name: Publicar exe
+        run: dotnet publish Kallima.csproj -p:PublishProfile=win-x64 -p:Version=${{ steps.version.outputs.number }}
+
+      - name: Suma SHA-256
+        shell: bash
+        working-directory: publish
+        run: sha256sum Kallima.exe > Kallima.exe.sha256 && cat Kallima.exe.sha256
+
+      - name: Crear release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" publish/Kallima.exe publish/Kallima.exe.sha256 --title "Kallima $GITHUB_REF_NAME" --generate-notes

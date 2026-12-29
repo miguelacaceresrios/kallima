@@ -94,7 +94,15 @@
             </Grid>
 
             <!-- Pie: estado de la protección -->
-            <DockPanel Grid.Row="3" Margin="14,0">
+            <DockPanel Grid.Row="3" Margin="14,0,8,0">
+                <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource ActionButton}"
+                        Height="24" Padding="8,0,10,0" Visibility="Collapsed" Click="OnUpdate">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource WingOrange}" VerticalAlignment="Center" Margin="0,1,6,0" />
+                        <TextBlock x:Name="UpdateLabel" Text="Actualizar" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="11"
                            Foreground="{StaticResource WingBlue}" VerticalAlignment="Center" Margin="0,1,8,0" />
                 <TextBlock x:Name="Footer" VerticalAlignment="Center" Foreground="{StaticResource Vein}" FontSize="11.5"

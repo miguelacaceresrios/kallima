@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -16,6 +17,8 @@ public partial class MainWindow : Window
     private readonly ChatView _whatsApp = new(new Uri("https://web.whatsapp.com/"), "whatsapp.com");
     private readonly DispatcherTimer _watchdog = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(4) };
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(10) };
+    private readonly Updater _updater = new();
 
     private Task<CoreWebView2Environment>? _environment;
     private ChatView? _current;
@@ -35,6 +38,15 @@ public partial class MainWindow : Window
 
         _watchdog.Tick += (_, _) => { if (IsVisible) EnsureProtected(); };
         _noticeTimer.Tick += (_, _) => { _noticeTimer.Stop(); Footer.Text = _hint; };
+
+        // Primera revisión a los 10 s, luego cada 6 h. Solo en el .exe publicado.
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Interval = TimeSpan.FromHours(6);
+            await CheckForUpdateAsync();
+        };
+        if (Updater.IsSupported)
+            _updateTimer.Start();
     }
 
     /// <summary>Crea la ventana nativa sin mostrarla y la excluye de la captura.</summary>
@@ -92,8 +104,12 @@ public partial class MainWindow : Window
         {
             // Ya está escondida; sin MessageBox, que sería una ventana sin proteger.
             _watchdog.Stop();
-            ErrorLog.Write($"Se perdió la protección y Kallima se cerró: {ex.Message}");
-            Close();
+            // Si es una versión recién instalada, vuelve a la anterior en vez de solo cerrar.
+            if (!((App)Application.Current).RollBackIfUnconfirmed($"La versión nueva perdió la protección: {ex.Message}"))
+            {
+                ErrorLog.Write($"Se perdió la protección y Kallima se cerró: {ex.Message}");
+                Close();
+            }
             return false;
         }
         Show();
@@ -172,6 +188,39 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task CheckForUpdateAsync()
+    {
+        try
+        {
+            if (await _updater.CheckAsync(CancellationToken.None) is { } version)
+            {
+                _updateTimer.Stop();
+                UpdateLabel.Text = $"Actualizar a {version.ToString(3)}";
+                UpdateButton.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException
+                                       or InvalidDataException or System.Text.Json.JsonException)
+        {
+            // Sin red o GitHub no responde: se reintenta en la próxima vuelta.
+            if (ex is InvalidDataException)
+                ShowNotice(ex.Message);
+        }
+    }
+
+    private void OnUpdate(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _updater.InstallAndRestart();
+            Close();
+        }
+        catch (Exception ex)
+        {
+            ShowNotice($"No se pudo actualizar: {ex.Message}");
+        }
+    }
+
     private void OnProbeBack(object sender, RoutedEventArgs e)
     {
         CloseProbe();
@@ -241,6 +290,8 @@ public partial class MainWindow : Window
     {
         _watchdog.Stop();
         _noticeTimer.Stop();
+        _updateTimer.Stop();
+        _updater.Dispose();
         WindowInterop.UnregisterToggle(_hwnd);
         _discord.Control.Dispose();
         _whatsApp.Control.Dispose();
